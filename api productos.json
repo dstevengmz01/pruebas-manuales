@@ -1,0 +1,281 @@
+{
+	"info": {
+		"_postman_id": "31b54162-2dc8-44ea-88ae-7e97bd013aa8",
+		"name": "API_PRODUCTOS",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "42243961"
+	},
+	"item": [
+		{
+			"name": "Obtener los Productos",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"\r",
+							"pm.test(\"Codigo de estado 200\",function(){\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Respuesta contiene un array\",function(){   \r",
+							"    const jsonData=pm.response.json();\r",
+							"    pm.expect(jsonData).to.be.an(\"array\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Respuesta objeto de array contiene un campo codigo\", function() {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    const primerProducto = jsonData[0];\r",
+							"    pm.expect(primerProducto).to.have.property(\"codigo\");\r",
+							"});\r",
+							"const jsonData = pm.response.json();\r",
+							"pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", jsonData.length);\r",
+							"console.log(\"Cantidad de productos:\", jsonData.length);\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{URL_BASE}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Agregar Producto",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Codigo de estado 201\",function(){\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"\r",
+							"pm.test(\"Repuesta contiene un objeto json con atributos precio de tipo number \",function(){\r",
+							"    const jsonData=pm.response.json();\r",
+							"    pm.expect(jsonData.precio).to.be.a(\"number\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"codigo\":5555,\r\n    \"nombre\":\"hhhhh\",\r\n    \"precio\":\"399000\",\r\n    \"categoria\":\"Ropa\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{URL_BASE}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Prueba tiempo de respuesta",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Response time is less than 200ms\",function(){\r",
+							"pm.expect(pm.response.responseTime).to.be.below(200);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{URL_BASE}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Obtener Producto por Id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Codigo de estado 200\", function() {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Respuesta es JSON válida y contiene el campo _id\", function() {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        let jsonData = pm.response.json();\r",
+							"        const IdProductoConsulta = pm.collectionVariables.get(\"ID_PRODUCTO\");\r",
+							"\r",
+							"        // Aquí chequea que jsonData tenga la propiedad _id\r",
+							"        pm.expect(jsonData).to.have.property(\"_id\");\r",
+							"        pm.expect(jsonData._id).to.eql(IdProductoConsulta);\r",
+							"    } else {\r",
+							"        pm.expect.fail(`Respuesta inesperada con código ${pm.response.code}`);\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{URL_BASE}}{{ID_PRODUCTO}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Actualizar un Producto",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Código de estado 200\", function() {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Respuesta contiene campo _id esperado\", function() {\r",
+							"    if (pm.response.code === 200) {\r",
+							"        let jsonData = pm.response.json();\r",
+							"        const IdProductoConsulta = pm.collectionVariables.get(\"ID_PRODUCTO\");\r",
+							"        console.log(\"ID_PRODUCTO:\", IdProductoConsulta);\r",
+							"        pm.expect(jsonData).to.have.property(\"_id\");\r",
+							"        pm.expect(jsonData._id).to.have.property(\"$oid\");\r",
+							"        pm.expect(jsonData._id.$oid).to.eql(IdProductoConsulta);\r",
+							"    } else {\r",
+							"        pm.expect.fail(`Respuesta inesperada con código ${pm.response.code}`);\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"codigo\":789,\r\n    \"nombre\":\"Darwin\",\r\n    \"precio\":\"399000\",\r\n    \"categoria\":\"Ropa\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{URL_BASE}}{{ID_PRODUCTO}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Eliminar un Producto",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"codigo\":789,\r\n    \"nombre\":\"darwin\",\r\n    \"precio\":\"399000\",\r\n    \"categoria\":\"Ropa\"\r\n}"
+				},
+				"url": "{{URL_BASE}}{{ID_PRODUCTO}}"
+			},
+			"response": []
+		},
+		{
+			"name": "Conteo",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"El conteo de registros en BD\", function () {\r",
+							"    let jsonData = pm.response.json();\r",
+							"    pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", jsonData.length)\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": "{{URL_BASE}}"
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "URL_BASE",
+			"value": "http://localhost:3000/api/productos/",
+			"description": {
+				"content": "",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "ID_PRODUCTO",
+			"value": "68b0b41b1c13b5396c100775",
+			"description": {
+				"content": "",
+				"type": "text/plain"
+			}
+		},
+		{
+			"key": "CANTIDAD_PRODUCTOS",
+			"value": "0",
+			"description": {
+				"content": "",
+				"type": "text/plain"
+			}
+		}
+	]
+}
